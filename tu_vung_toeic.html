@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>English Vocabulary – TOEIC</title>
+<style>
+:root{--bg:#f5f7f4;--card:#fff;--ink:#20312a;--muted:#718078;--green:#26734d;--mint:#e8f3ec;--line:#e1e9e3;--accent:#f1c96b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:linear-gradient(120deg,#1e6846,#3c8b61);color:white;padding:28px 18px 24px}
+.wrap{max-width:980px;margin:auto;padding:0 16px}h1{font-size:clamp(24px,5vw,34px);margin:0 0 5px}header p{margin:0;color:#e5f4e9}
+main{padding:20px 0 48px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.stat,.panel,.word-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.stat b{display:block;font-size:22px;color:var(--green)}.stat span{font-size:12px;color:var(--muted)}
+.tabs{display:flex;gap:8px;overflow:auto;padding:4px 0 12px}.tab{border:1px solid var(--line);background:white;color:var(--ink);border-radius:999px;padding:9px 14px;white-space:nowrap;cursor:pointer}
+.tab.active{background:var(--green);color:white;border-color:var(--green)}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.toolbar input,.toolbar select{flex:1;min-width:180px;border:1px solid var(--line);border-radius:12px;padding:12px;background:white;font:inherit}
+button{font:inherit;cursor:pointer}.primary{background:var(--green);color:white;border:0;border-radius:12px;padding:11px 16px}.secondary{background:var(--mint);color:var(--green);border:1px solid #cfe3d6;border-radius:12px;padding:10px 14px}
+.section-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:14px 0}.section-title h2{font-size:19px;margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.word-card{display:flex;flex-direction:column;gap:5px}.word{font-weight:750;font-size:18px;color:var(--green)}.meaning{color:#35453d}.meta{font-size:12px;color:var(--muted)}.word-actions{display:flex;gap:8px;margin-top:6px}.word-actions button{font-size:13px;padding:7px 10px}
+.hidden{display:none!important}.study{max-width:620px;margin:18px auto;text-align:center;padding:24px}.study .bigword{font-size:clamp(30px,7vw,44px);font-weight:800;color:var(--green);margin:20px 0 4px}.study .hint{color:var(--muted)}.answer{background:var(--mint);border-radius:12px;padding:14px;margin:16px 0;font-size:20px}.study-controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.progress{height:8px;background:#e5ece7;border-radius:9px;overflow:hidden;margin:12px 0}.progress div{height:100%;background:var(--green);width:0}
+.quiz-question{font-size:21px;font-weight:700;margin:12px 0}.choices{display:grid;gap:9px}.choice{padding:12px;border:1px solid var(--line);background:white;border-radius:12px;text-align:left}.choice.correct{border-color:#2b8a57;background:#e8f5ec}.choice.wrong{border-color:#c75b5b;background:#fff0f0}
+.note{font-size:13px;color:var(--muted);margin-top:20px}.empty{text-align:center;color:var(--muted);padding:30px}
+@media(max-width:520px){.stats{gap:7px}.stat{padding:10px}.stat b{font-size:18px}.stat span{font-size:11px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>🌿 English Vocabulary</h1><p>Học từ vựng theo chủ đề · Ôn thẻ nhớ · Kiểm tra nhanh</p></div></header>
+<main class="wrap">
+<div class="stats">
+ <div class="stat"><b id="total">0</b><span>Từ trong bộ học</span></div>
+ <div class="stat"><b id="learned">0</b><span>Đã đánh dấu thuộc</span></div>
+ <div class="stat"><b id="shown">0</b><span>Từ đang hiển thị</span></div>
+</div>
+<div class="tabs" id="tabs"></div>
+<div class="toolbar">
+ <input id="search" placeholder="🔎 Tìm từ tiếng Anh hoặc nghĩa tiếng Việt...">
+ <select id="sort"><option value="source">Theo thứ tự tài liệu</option><option value="az">A → Z</option></select>
+</div>
+<div class="section-title"><h2 id="categoryTitle">Tất cả từ vựng</h2><button class="secondary" id="studyBtn">🎴 Học bằng thẻ</button></div>
+<div id="wordList" class="grid"></div>
+<div id="studyPanel" class="panel study hidden">
+ <div class="meta" id="studyCount"></div><div class="progress"><div id="studyProgress"></div></div>
+ <div class="hint">Hãy thử nhớ nghĩa trước khi lật thẻ</div>
+ <div class="bigword" id="frontWord"></div><div class="meta" id="partOfSpeech"></div>
+ <div id="answer" class="answer hidden"></div>
+ <div class="study-controls"><button class="secondary" id="flipBtn">Hiện nghĩa</button><button class="secondary" id="dontKnow">Chưa thuộc</button><button class="primary" id="know">Đã thuộc ✓</button></div>
+ <p><button class="tab" id="closeStudy">Đóng phần học</button></p>
+</div>
+<div class="panel hidden" id="quizPanel">
+ <div class="section-title"><h2>📝 Kiểm tra nhanh</h2><span class="meta" id="quizCount"></span></div>
+ <div class="progress"><div id="quizProgress"></div></div>
+ <div class="quiz-question" id="question"></div><div class="choices" id="choices"></div>
+ <p id="feedback" class="meta"></p><button class="primary hidden" id="nextQuiz">Câu tiếp theo</button>
+ <p><button class="tab" id="closeQuiz">Đóng bài kiểm tra</button></p>
+</div>
+<div class="section-title"><h2>🎯 Tự kiểm tra</h2><button class="primary" id="quizBtn">Làm 10 câu trắc nghiệm</button></div>
+<p class="note">Bộ từ được nhập từ các ảnh bạn gửi (những trang nhìn thấy trong ảnh). Một số từ xuất hiện ở nhiều chủ đề được giữ lại theo từng chủ đề để bạn học đúng ngữ cảnh.</p>
+</main>
+<script>
+const groups = [
+["Part 1 · Động từ chỉ hoạt động",[
+["hold","v.","cầm, nắm"],["carry","v.","mang, vác"],["lift","v.","nâng lên"],["push","v.","đẩy"],["pull","v.","kéo"],["sit","v.","ngồi"],["stand","v.","đứng"],["walk","v.","đi bộ"],["climb","v.","leo, trèo"],["bend","v.","cúi người"],["point","v.","chỉ tay"],["look at","v. phrase","nhìn vào"],["write","v.","viết"],["type","v.","đánh máy"],["shake hands","v. phrase","bắt tay"],["talk","v.","nói chuyện"],["listen","v.","lắng nghe"],["paint","v.","sơn, vẽ tranh"],["sweep","v.","quét"],["reach for","v. phrase","với tới"]]],
+["Part 1 · Cảnh quan và môi trường",[
+["tree","n.","cây"],["bush","n.","bụi cây"],["grass","n.","cỏ"],["flower","n.","hoa"],["lake","n.","hồ"],["river","n.","sông"],["fountain","n.","đài phun nước"],["mountain","n.","núi"],["hill","n.","đồi"],["path","n.","lối đi"],["sidewalk","n.","vỉa hè"],["road","n.","con đường"],["bench","n.","ghế dài (ngoài trời)"],["building","n.","tòa nhà"],["fence","n.","hàng rào"],["wall","n.","bức tường"],["bridge","n.","cây cầu"],["pond","n.","ao"],["field","n.","cánh đồng"],["sky","n.","bầu trời"]]],
+["Part 2 · Công việc và lịch trình",[
+["schedule","n.","lịch trình"],["appointment","n.","cuộc hẹn"],["deadline","n.","hạn chót"],["meeting","n.","cuộc họp"],["conference","n.","hội nghị"],["event","n.","sự kiện"],["delay","n./v.","sự trì hoãn / trì hoãn"],["reschedule","v.","lên lịch lại"],["cancel","v.","hủy bỏ"],["postpone","v.","trì hoãn"],["arrange","v.","sắp xếp"],["attend","v.","tham dự"],["earlier","adv.","sớm hơn"],["later","adv.","muộn hơn"],["on time","phrase","đúng giờ"],["late","adj.","trễ, muộn"],["available","adj.","có sẵn, rảnh"],["free","adj.","rảnh"],["weekly","adj.","hàng tuần"],["monthly","adj.","hàng tháng"]]],
+["Part 2 · Lời đề nghị, lời mời, gợi ý",[
+["offer","v./n.","đề nghị / lời đề nghị"],["suggestion","n.","sự gợi ý"],["invite","v.","mời"],["join","v.","tham gia"],["come along","phrase","đi cùng"],["attend","v.","tham dự"],["prefer","v.","thích hơn"],["would rather","phrase","muốn ... hơn"],["let’s","phrase","chúng ta hãy..."],["why don’t we","phrase","sao chúng ta không..."],["how about","phrase","còn ... thì sao?"],["shall we","phrase","chúng ta nên...?"],["would you like","phrase","bạn có muốn ...?"],["could you","phrase","bạn có thể...?"],["mind","v.","phiền, ngại"],["help","v.","giúp"],["bring","v.","mang"],["get together","phrase","tụ họp"],["plan","v./n.","lên kế hoạch / kế hoạch"],["accept","v.","chấp nhận"]]],
+["Part 2 · Vị trí, phương hướng",[
+["location","n.","địa điểm"],["direction","n.","phương hướng"],["nearby","adj./adv.","gần đó"],["across from","phrase","đối diện"],["next to","phrase","bên cạnh"],["behind","preposition","phía sau"],["in front of","phrase","phía trước"],["between","preposition","giữa"],["go straight","phrase","đi thẳng"],["turn left","phrase","rẽ trái"],["turn right","phrase","rẽ phải"],["corner","n.","góc phố"],["intersection","n.","ngã tư"],["block","n.","dãy nhà"],["floor","n.","tầng"],["upstairs","adv.","tầng trên"],["downstairs","adv.","tầng dưới"],["elevator","n.","thang máy"],["entrance","n.","lối vào"],["exit","n.","lối ra"]]],
+["Part 3 · Công việc – Nơi làm việc",[
+["colleague","n.","đồng nghiệp"],["deadline","n.","hạn chót"],["supervisor","n.","người giám sát"],["project","n.","dự án"],["schedule","n.","lịch trình"],["overtime","n.","làm thêm giờ"],["report","n./v.","báo cáo"],["conference","n.","hội nghị"],["resign","v.","từ chức"],["promotion","n.","sự thăng chức"],["transfer","v./n.","chuyển công tác"],["assignment","n.","nhiệm vụ"],["meeting","n.","cuộc họp"],["memo","n.","bản ghi nhớ"],["printer","n.","máy in"],["coworker","n.","đồng nghiệp"],["boss","n.","sếp"],["task","n.","nhiệm vụ"],["submit","v.","nộp"]]],
+["Part 3 · Kinh doanh – Giao tiếp thương mại",[
+["client","n.","khách hàng"],["invoice","n.","hóa đơn"],["contract","n.","hợp đồng"],["negotiation","n.","sự đàm phán"],["proposal","n.","đề xuất"],["presentation","n.","bài thuyết trình"],["profit","n.","lợi nhuận"],["revenue","n.","doanh thu"],["strategy","n.","chiến lược"],["investment","n.","đầu tư"],["supplier","n.","nhà cung cấp"],["order","v./n.","đặt hàng / đơn hàng"],["shipment","n.","lô hàng"],["payment","n.","thanh toán"],["advertisement","n.","quảng cáo"],["marketing","n.","tiếp thị"],["deal","n.","thỏa thuận"],["budget","n.","ngân sách"],["expense","n.","chi phí"],["account","n.","tài khoản"]]],
+["Part 3 · Du lịch – Khách sạn",[
+["reservation","n.","đặt chỗ"],["flight","n.","chuyến bay"],["luggage","n.","hành lý"],["ticket","n.","vé"],["passport","n.","hộ chiếu"],["boarding pass","n.","thẻ lên máy bay"],["check-in","n./v.","làm thủ tục"],["delay","n./v.","trì hoãn"],["departure","n.","sự khởi hành"],["arrival","n.","sự đến nơi"],["reception","n.","lễ tân"],["booking","n.","đặt chỗ"],["room service","n.","dịch vụ phòng"],["destination","n.","điểm đến"],["sightseeing","n.","tham quan"],["tourist","n.","du khách"],["itinerary","n.","lịch trình"],["cancellation","n.","hủy"],["fare","n.","giá vé"]]],
+["Part 3 · Mua sắm – Cửa hàng",[
+["store","n.","cửa hàng"],["customer","n.","khách hàng"],["cashier","n.","thu ngân"],["receipt","n.","hóa đơn"],["refund","n./v.","hoàn tiền"],["discount","n.","giảm giá"],["sale","n.","đợt giảm giá"],["item","n.","mặt hàng"],["product","n.","sản phẩm"],["price","n.","giá cả"],["bargain","n./v.","mặc cả"],["aisle","n.","lối đi (siêu thị)"],["shelf","n.","kệ hàng"],["try on","v.","thử đồ"],["fitting room","n.","phòng thử đồ"],["size","n.","kích cỡ"],["brand","n.","thương hiệu"],["stock","n.","hàng trong kho"],["checkout","n.","quầy thanh toán"],["credit card","n.","thẻ tín dụng"]]],
+["Part 4 · Thông báo",[
+["announcement","n.","thông báo"],["policy","n.","chính sách"],["procedure","n.","quy trình"],["update","n.","cập nhật"],["deadline","n.","hạn chót"],["reschedule","v.","sắp xếp lại lịch"],["colleague","n.","đồng nghiệp"],["meeting","n.","cuộc họp"],["presentation","n.","bài thuyết trình"],["manager","n.","quản lý"],["announcement board","n.","bảng thông báo"],["memo","n.","thông báo nội bộ"],["briefing","n.","cuộc họp ngắn"],["team","n.","đội nhóm"],["staff","n.","nhân viên"],["assignment","n.","nhiệm vụ"],["internal","adj.","nội bộ"],["department","n.","phòng ban"],["supervisor","n.","người giám sát"],["reminder","n.","nhắc nhở"]]],
+["Part 4 · Bài phát biểu và hội thảo",[
+["conference","n.","hội nghị"],["seminar","n.","hội thảo"],["keynote","n.","bài phát biểu chính"],["speaker","n.","diễn giả"],["audience","n.","khán giả"],["participant","n.","người tham gia"],["attend","v.","tham dự"],["lecture","n.","bài giảng"],["topic","n.","chủ đề"],["schedule","n.","lịch trình"],["agenda","n.","chương trình nghị sự"],["venue","n.","địa điểm"],["note","n.","ghi chú"],["breakout session","n.","phiên họp nhóm"],["register","v.","đăng ký"],["network","v.","kết nối"],["handout","n.","tài liệu phát tay"],["host","n.","người chủ trì"],["interactive","adj.","tương tác"],["note-taking","n.","việc ghi chú"]]]
+];
+const all=groups.flatMap((g,gi)=>g[1].map((w,i)=>({word:w[0],pos:w[1],meaning:w[2],group:gi,index:i})));
+const learned=new Set();
+let active=-1, studyItems=[],studyIndex=0,quizItems=[],quizIndex=0,quizScore=0,answered=false;
+const $=id=>document.getElementById(id);
+$("total").textContent=all.length;
+function renderTabs(){ $("tabs").innerHTML=`<button class="tab active" data-g="-1">Tất cả</button>`+groups.map((g,i)=>`<button class="tab" data-g="${i}">${g[0]}</button>`).join("");document.querySelectorAll(".tab[data-g]").forEach(b=>b.onclick=()=>{active=+b.dataset.g;document.querySelectorAll(".tab[data-g]").forEach(x=>x.classList.toggle("active",x===b));$("categoryTitle").textContent=active<0?"Tất cả từ vựng":groups[active][0];renderWords();});}
+function renderWords(){let q=$("search").value.trim().toLowerCase(),list=all.filter(x=>(active<0||x.group===active)&&(!q||(x.word+" "+x.meaning+" "+x.pos).toLowerCase().includes(q)));if($("sort").value==="az")list.sort((a,b)=>a.word.localeCompare(b.word));$("shown").textContent=list.length;$("learned").textContent=learned.size;$("wordList").innerHTML=list.length?list.map(x=>`<article class="word-card"><div class="word">${x.word}</div><div class="meta">${x.pos} · ${groups[x.group][0]}</div><div class="meaning">${x.meaning}</div><div class="word-actions"><button class="secondary" onclick="speak('${x.word.replace(/'/g,"\\'")}')">🔊 Nghe</button><button class="secondary" onclick="mark('${x.word.replace(/'/g,"\\'")}')">${learned.has(x.word)?"✓ Đã thuộc":"Đánh dấu thuộc"}</button></div></article>`).join(""):'<div class="empty">Không tìm thấy từ phù hợp.</div>'; }
+function mark(w){learned.add(w);renderWords()}
+function speak(w){if("speechSynthesis"in window){let u=new SpeechSynthesisUtterance(w);u.lang="en-US";speechSynthesis.cancel();speechSynthesis.speak(u)}else alert("Trình duyệt chưa hỗ trợ đọc từ.");}
+$("search").oninput=renderWords;$("sort").onchange=renderWords;
+$("studyBtn").onclick=()=>{studyItems=all.filter(x=>active<0||x.group===active).sort(()=>Math.random()-.5);studyIndex=0;$("studyPanel").classList.remove("hidden");$("quizPanel").classList.add("hidden");showStudy();};
+function showStudy(){if(!studyItems.length)return;let x=studyItems[studyIndex%studyItems.length];$("frontWord").textContent=x.word;$("partOfSpeech").textContent=x.pos+" · "+groups[x.group][0];$("answer").textContent=x.meaning;$("answer").classList.add("hidden");$("flipBtn").textContent="Hiện nghĩa";$("studyCount").textContent=`Thẻ ${studyIndex+1} / ${studyItems.length}`;$("studyProgress").style.width=((studyIndex+1)/studyItems.length*100)+"%";}
+function nextStudy(known){if(known)learned.add(studyItems[studyIndex%studyItems.length].word);studyIndex++;if(studyIndex>=studyItems.length){studyIndex=0;alert("Bạn đã xem hết lượt thẻ! Có thể học lại một vòng.");}showStudy();renderWords();}
+$("flipBtn").onclick=()=>{$("answer").classList.toggle("hidden");$("flipBtn").textContent=$("answer").classList.contains("hidden")?"Hiện nghĩa":"Ẩn nghĩa";};
+$("know").onclick=()=>nextStudy(true);$("dontKnow").onclick=()=>nextStudy(false);$("closeStudy").onclick=()=>$("studyPanel").classList.add("hidden");
+$("quizBtn").onclick=()=>{let pool=all.filter(x=>active<0||x.group===active);quizItems=pool.sort(()=>Math.random()-.5).slice(0,Math.min(10,pool.length));quizIndex=0;quizScore=0;$("quizPanel").classList.remove("hidden");$("studyPanel").classList.add("hidden");showQuiz();};
+function showQuiz(){answered=false;let x=quizItems[quizIndex];$("quizCount").textContent=`Câu ${quizIndex+1}/${quizItems.length} · Đúng ${quizScore}`;$("quizProgress").style.width=(quizIndex/quizItems.length*100)+"%";$("question").textContent=`“${x.word}” có nghĩa là gì?`;$("feedback").textContent="";$("nextQuiz").classList.add("hidden");let distractors=all.filter(a=>a.word!==x.word).sort(()=>Math.random()-.5).slice(0,3);let opts=[x,...distractors].sort(()=>Math.random()-.5);$("choices").innerHTML=opts.map(o=>`<button class="choice">${o.meaning}</button>`).join("");[...$("choices").children].forEach((b,i)=>b.onclick=()=>{if(answered)return;answered=true;let ok=opts[i].word===x.word;if(ok)quizScore++;b.classList.add(ok?"correct":"wrong");[...$("choices").children].forEach((el,j)=>{if(opts[j].word===x.word)el.classList.add("correct");el.disabled=true});$("feedback").textContent=ok?"Chính xác! 🎉":`Chưa đúng. Đáp án: ${x.meaning}`;$("nextQuiz").classList.remove("hidden");$("nextQuiz").textContent=quizIndex===quizItems.length-1?"Xem kết quả":"Câu tiếp theo";});}
+$("nextQuiz").onclick=()=>{quizIndex++;if(quizIndex>=quizItems.length){$("question").textContent=`Bạn đúng ${quizScore}/${quizItems.length} câu. ${quizScore>=8?"Rất tốt!":"Cố gắng ôn lại những từ chưa nhớ nhé!"}`;$("choices").innerHTML="";$("feedback").textContent="Nhấn “Làm 10 câu trắc nghiệm” để thử lượt mới.";$("nextQuiz").classList.add("hidden");$("quizProgress").style.width="100%";$("quizCount").textContent="Hoàn thành";}else showQuiz();};
+$("closeQuiz").onclick=()=>$("quizPanel").classList.add("hidden");
+renderTabs();renderWords();
+</script>
+</body></html>
